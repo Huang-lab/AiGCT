@@ -264,19 +264,3 @@ def test_compute_metrics_basic_gene_level(ve_analyzer,
         variant_effect_sources=sample_veps[:3],
         list_variants=True)
     pass
-
-
-def test_junk(ve_analyzer,
-        ve_bm_query_mgr: VEBenchmarkQueryMgr):
-    df = pd.read_csv("temp/ASD_630.csv")
-    dfs = ve_bm_query_mgr.get_variant_effect_scores("ASD",["MAVEN","MAVENAVG"])
-    m = df.merge(dfs, how="inner", on=
-        ['GENOME_ASSEMBLY', 'CHROMOSOME', 'POSITION', 'REFERENCE_NUCLEOTIDE',
-       'ALTERNATE_NUCLEOTIDE'])
-    metrics = ve_analyzer.compute_metrics(
-        "ASD", df, "UserVep",
-        vep_min_overlap_percent=0,
-        variant_vep_retention_percent=1, list_variants=True)
-    pass
-
-
