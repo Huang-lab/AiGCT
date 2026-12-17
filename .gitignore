@@ -6,6 +6,7 @@
 # Build artifacts (published to PyPI instead)
 
 build/
+docs/_build/
 *.egg-info/
 
 # Local working data and configs, not part of the distributed package.
