@@ -23,7 +23,7 @@ from curation.columns import EXTRACT_COLUMNS  # noqa: E402
 # ── read_annotation ──────────────────────────────────────────────────────────
 
 def _write(path, text):
-    with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8") as f:
         f.write(text)
     return str(path)
 
