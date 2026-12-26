@@ -166,7 +166,7 @@ As released:
 
 | Task | Filters |
 |---|---|
-| CANCER | `MSK_HOTSPOT` (826), `ALPHA_POS` (862), `MSK_PASSENGER` (6,234), `TCGA_PASSENGER` (5,000), `ALPHA_NEG` (1,733); gene filters `TSG` (99 genes), `ONCOG` (84 genes) |
+| CANCER | `MSK_HOTSPOT` (826), `ALPHA_POS` (862), `MSK_PASSENGER` (6,203), `TCGA_PASSENGER` (5,000), `ALPHA_NEG` (1,733); gene filters `TSG` (99 genes), `ONCOG` (84 genes) |
 | CLINVAR | `ONESTAR` (122,853), `TWOSTAR` (46,661), `THREESTAR` (3,161), `FOURSTAR` (8), `BALANCED_CLINVAR` (43,680) |
 | ASD | `ASD_CASE1`–`4`, `ASD_PRI_CASE1`–`3`, `ASD_CONTROL1`–`4`, `ASD_PRI_CONTROL2` |
 | CHD | `CHD_CASE`, `CHD_CONTROL1`–`4`, `CHD_PRI_CONTROL2` |
@@ -189,7 +189,7 @@ manuscript's numbers depend on them:
   Methods (826 + 862 − 675). On the negative side the overlaps are small:
   `ALPHA_NEG` ∩ `MSK_PASSENGER` = 20, `ALPHA_NEG` ∩ `TCGA_PASSENGER` = 2,
   `MSK_PASSENGER` ∩ `TCGA_PASSENGER` = 17, so `ALPHAMISSENSE_NEG` labels
-  1,733 of the 12,928 pooled negatives (13.4%). `ALPHA_POS`/`ALPHA_NEG` enter
+  1,733 of the 12,897 pooled negatives (13.4%). `ALPHA_POS`/`ALPHA_NEG` enter
   only the AlphaMissense-benchmark panels (Figures 3A and S5B); the MSK and
   TCGA panels (Figures 3B, 3C) do not include them.
 
@@ -348,7 +348,24 @@ hotspot benchmark of the AlphaMissense study (Cheng et al. 2023,
 Supplementary Table S6), taken as published: 868 driver and 1,733 passenger
 variants on hg38. They are the external benchmark against which Figure S5B
 compares AIGCT; the labels are the original study's, not derived from
-AlphaMissense scores.
+AlphaMissense scores. The published table itself has three residues carrying
+both a driver and a passenger variant (SF3B1 K666T/K666E, TP53 G244D/G244C,
+TP53 G262V/G262S, checked against Data S6 by its own protein annotation); they
+are kept, so that the benchmark stays as published.
+
+**Same residue, opposite labels (MSK and TCGA passengers).** The MSK hotspot
+list records one allele per hotspot residue, and other alleles at the same
+residue appeared in the passenger lists: TP53 R273C was a hotspot and R273H a
+passenger, and PIK3CA M1004I, the same protein change from two different
+codons, sat on both sides. Overlap removal compares genomic variants and could
+not catch these. `curation/residue.py` removes every `MSK_PASSENGER` or
+`TCGA_PASSENGER` variant whose residue (gene, reference amino acid, position,
+as recorded in `variant.csv`) carries a positive CANCER variant: 31 MSK and 1
+TCGA passenger. It works on the released repository tables, after overlap
+removal, because the residue must be compared on the annotation the database
+actually holds; applied to the per-file curation outputs it would also flag
+variants that overlap removal already drops. `ALPHA_NEG` is not touched (see
+above).
 
 **DDD gene lists.** The PrimateAI and AlphaMissense gene lists associated with
 the DDD task ship with the benchmark database as
@@ -366,8 +383,18 @@ different counts for the three tasks in the released database.
 **TCGA passengers.** The full TCGA passenger set was randomly reduced: a draw
 of 6,000 variants, of which 5,909 had a dbNSFP record, from which a random
 5,000 were retained. `data/annotation/TCGA_passenger_hg19_annotation_rd5000.txt`
-lists exactly those 5,000 (hg19), so the pipeline reproduces the published
-`TCGA_PASSENGER` filter without re-sampling.
+lists exactly those 5,000 (hg19), and
+`data/annotation/TCGA_passenger_hg19_annotation_rd6000.txt` the 6,000 they were
+drawn from. After the residue clean-up removed one of the 5,000,
+`curation/residue.py` drew one replacement (seed 18) from the 909 pool variants
+that were not drawn, excluding any on a positive residue or already in the
+task (908 eligible): TUT1 p.T642M, hg38 chr11:62575794 G>A. Drawing the
+replacement uniformly from the undrawn eligible variants is equivalent to
+excluding ineligible variants first and sampling 5,000 from the rest, so the
+set remains a uniform random sample. Its rows are built with the loader's own
+column mapping, which the script first checks reproduces the released rows of
+the other TCGA passengers exactly. The pool's dbNSFP annotation is produced by
+annotating the rd6000 list as for any other coordinate list.
 
 **One reconstructed file.** `MSK_passenger_hg19_annotation_6246.txt` was
 regenerated from the `hg19_chr`, `hg19_pos(1-based)`, `ref` and `alt` columns
