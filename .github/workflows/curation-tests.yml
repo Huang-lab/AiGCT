@@ -1,0 +1,37 @@
+name: curation tests
+
+# The curation suite needs no benchmark database and runs in a few seconds, so
+# it can gate every change to the code that builds the published labels. The
+# package suite under tests/ is not run here: it needs the Zenodo database.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  curation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # oldest and newest supported, so a pandas or numpy break shows up here
+        # and not in a release
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r curation_benchmark/requirements.txt pytest
+      - name: Show the resolved pandas and numpy
+        run: pip list | grep -Ei "^(pandas|numpy) "
+      - name: Run the curation tests
+        working-directory: curation_benchmark
+        run: pytest tests -q
