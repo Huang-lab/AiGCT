@@ -365,7 +365,26 @@ TCGA passenger. It works on the released repository tables, after overlap
 removal, because the residue must be compared on the annotation the database
 actually holds; applied to the per-file curation outputs it would also flag
 variants that overlap removal already drops. `ALPHA_NEG` is not touched (see
-above).
+above): a variant that is in `ALPHA_NEG` and in a passenger panel at once is
+exempt from the rule, and no `ALPHA_NEG` membership is ever deleted, so the
+published AlphaMissense panel keeps all 1,733 negatives whatever else changes.
+
+The 32 variants the rule takes out are listed in
+`data/annotation/CANCER_residue_removed.csv`. Once the rule has run the tables
+no longer hold those rows, so without that list the clean-up cannot be audited
+or undone by anyone who did not keep a pre-patch copy of the database. The
+script writes the same list to `data/CANCER/residue_removed.csv` in the
+repository it patches.
+
+Removing these negatives raises every reported CANCER metric, because the
+variants removed are the ones predictors already scored highly: across the 37
+VEPs in the released database their median score sits at about the 82nd
+percentile of the negatives, not the 50th. On the pooled task the effect is
+ROC-AUC +0.0003 to +0.0012 and auPRC +0.0003 to +0.0085 (up to +1.7% relative);
+on the MSK panel ROC-AUC up to +0.0021 and auPRC up to +0.0122 (up to +2.2%).
+No predictor gets worse on any panel. Any CANCER number quoted from a database
+built before this rule ran is therefore slightly low, and the ordering of the
+predictors by auPRC is not quite the same.
 
 **DDD gene lists.** The PrimateAI and AlphaMissense gene lists associated with
 the DDD task ship with the benchmark database as
